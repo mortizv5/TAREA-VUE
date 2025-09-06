@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Vue - Computed vs Method (Semana 1)</title>
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 2rem; }
+    .card { max-width: 720px; padding: 1.25rem; border: 1px solid #e5e7eb; border-radius: 12px; }
+    input { padding: .5rem .75rem; border: 1px solid #cbd5e1; border-radius: 8px; width: 100%; }
+    .row { display: grid; gap: .75rem; margin: 1rem 0; }
+    code { background: #f8fafc; padding: .2rem .4rem; border-radius: 6px; }
+    .muted { color: #64748b; }
+  </style>
+</head>
+<body>
+  <h1>Semana 1 · Propiedad computada vs método</h1>
+  <div class="card">
+    <p class="muted">Abre la consola del navegador (F12 &rarr; Console) para ver cuántas veces se recalcula cada cosa.</p>
+    <div id="app">
+      <div class="row">
+        <label>
+          <strong>Tu nombre (afecta a ambos):</strong>
+          <input v-model="nombre" placeholder="Escribe tu nombre..." />
+        </label>
+        <label>
+          <strong>Otro campo (no afecta al saludo, sirve para generar renders):</strong>
+          <input v-model="otro" placeholder="Escribe cualquier cosa..." />
+        </label>
+      </div>
+
+      <h3>Con <code>computed</code> (cacheado por dependencias)</h3>
+      <p>{{ saludo }}</p>
+
+      <h3>Con <code>method</code> (se ejecuta en cada render)</h3>
+      <p>{{ saludar() }}</p>
+
+      <hr/>
+      <p class="muted">
+        Prueba: escribe en <em>Otro campo</em>. Verás en consola que
+        <code>saludar()</code> (método) se vuelve a ejecutar aunque <code>nombre</code> no cambie;
+        en cambio la propiedad <code>saludo</code> (computed) no se recalcula.
+      </p>
+    </div>
+  </div>
+
+  <!-- Vue 3 (CDN) -->
+  <script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+  <script>
+    // Mini proyecto para comparar computed vs method
+    const { createApp, ref, computed } = Vue;
+
+    createApp({
+      setup() {
+        const nombre = ref('');
+        const otro = ref('');
+
+        // Computed
+        const saludo = computed(() => {
+          console.count('computed: saludo recalculado');
+          const n = nombre.value.trim();
+          return n ? `Hola, ${n} 👋` : 'Escribe tu nombre arriba...';
+        });
+
+        // Method
+        function saludar() {
+          let s = 0;
+          for (let i = 0; i < 50000; i++) s += i % 7;
+          console.count('method: saludar() ejecutado');
+          const n = nombre.value.trim();
+          return n ? `Hola, ${n} 👋` : 'Escribe tu nombre arriba...';
+        }
+
+        return { nombre, otro, saludo, saludar };
+      }
+    }).mount('#app');
+  </script>
+</body>
+</html>
